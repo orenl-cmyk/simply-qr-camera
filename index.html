@@ -32,6 +32,7 @@ button:disabled{opacity:.55;cursor:default}.primary{background:var(--accent);col
 .options select{max-width:100%;flex:0 1 auto}.options summary{cursor:pointer}.options label{font-size:.86rem}
 .progress-label{justify-content:space-between;font-size:.9rem}
 .progress-label strong{font-variant-numeric:tabular-nums}
+#scan-activity{min-height:1.3em}
 progress{width:100%;height:8px;accent-color:var(--accent);display:block}
 .status{padding:10px;background:#eaf5f1;border-radius:8px;overflow-wrap:anywhere}
 .warning:not(:empty){color:#9a331e;font-size:.88rem}
@@ -47,7 +48,7 @@ footer pre{white-space:pre-wrap;overflow-wrap:anywhere}
  main{padding-block-start:7px}
  header{margin-block-end:6px}header p{display:none}
  .workspace{grid-template-columns:minmax(0,1.3fr) minmax(220px,1fr);gap:8px}
- .camera{height:max(125px,calc(100dvh - 188px))}
+ .camera{height:max(125px,calc(100dvh - 209px))}
  .toolbar,.details{padding:8px;gap:6px}
  .options{margin-block-start:3px}
 }
@@ -55,12 +56,12 @@ footer pre{white-space:pre-wrap;overflow-wrap:anywhere}
 </head>
 <body>
 <main>
-<header><h1>סריקת QR מהמסך</h1><p>פתחו את ה־PDF במסך נוסף, הציגו עמוד שלם ועברו הלאה כשהקליטה שלו הושלמה.</p></header>
+<header><h1>סריקת QR רציפה</h1><p>כוונו את המצלמה למסך והציגו עמודי PDF או קודים בודדים ברצף.</p></header>
 <div class="workspace">
  <section class="camera-card" aria-label="מקור סריקה">
   <div id="camera" class="camera">
-   <video id="video" muted playsinline hidden aria-label="התמונה מהמצלמה או מהסרטון"></video>
-   <div id="placeholder" class="placeholder"><strong>המצלמה כבויה</strong><p>אפשר גם לבחור תמונות או סרטון מהמסך.</p></div>
+   <video id="video" muted playsinline hidden aria-label="תצוגת מצלמה חיה"></video>
+   <div id="placeholder" class="placeholder"><strong>המצלמה כבויה</strong><p>אפשר להמשיך לסרוק מקטעים חסרים באותה לשונית.</p></div>
    <div id="scan-region" class="scan-region" aria-hidden="true" hidden></div>
    <div id="page-outline" class="page-outline" aria-hidden="true" hidden></div>
    <p id="guide" class="camera-guide" hidden></p>
@@ -68,30 +69,29 @@ footer pre{white-space:pre-wrap;overflow-wrap:anywhere}
   <div class="toolbar">
    <div class="quick">
     <button id="start" class="primary" type="button">פתיחת מצלמה</button>
-    <button id="stop" class="primary" type="button" hidden>עצירה</button>
-    <button id="choose" type="button">תמונות או סרטון</button>
-    <input id="files" type="file" accept="image/*,video/*" multiple hidden>
+    <button id="stop" class="primary" type="button" hidden>עצירת מצלמה</button>
    </div>
    <div>
     <div class="progress-label"><strong id="page-now">ממתין לעמוד ראשון</strong><span id="overall">0%</span></div>
     <progress id="progress" max="100" value="0" aria-label="התקדמות איסוף המקטעים"></progress>
+    <p id="scan-activity" class="hint"></p>
    </div>
    <details class="options" id="options"><summary>הגדרות סריקה</summary>
-    <label for="layout">קודים בעמוד</label> <select id="layout"><option value="9">9</option><option value="6">6</option><option value="4">4</option></select>
+    <label for="layout">מה מוצג במסך</label> <select id="layout"><option value="9">עמוד PDF · 9 קודים</option><option value="6">עמוד PDF · 6 קודים</option><option value="4">עמוד PDF · 4 קודים</option><option value="1">קוד אחד בכל פעם</option></select>
     <select id="devices" aria-label="מצלמה פעילה" hidden></select>
    </details>
   </div>
  </section>
  <section class="details" aria-labelledby="scan-heading">
   <div class="progress-label"><h2 id="scan-heading">מקטעים שנקלטו</h2><strong id="count" dir="ltr">0 / —</strong></div>
-  <p id="status" class="status" role="status">בחרו מצלמה, תמונות או סרטון. אם ב־PDF יש 4 או 6 קודים בעמוד, בחרו את הפריסה בהגדרות.</p>
+  <p id="status" class="status" role="status">פתחו את המצלמה. כשמציגים קוד אחד בכל פעם, בחרו את המצב הזה בהגדרות הסריקה.</p>
   <p id="warning" class="warning" role="status"></p>
-  <details id="missing" hidden><summary id="missing-title">עמודים להשלמה</summary><ul id="missing-list"></ul></details>
+  <details id="missing" hidden><summary id="missing-title">מקטעים להשלמה</summary><ul id="missing-list"></ul></details>
   <div class="quick"><a id="download" class="button primary" download hidden>הורדת JSON</a><button id="reset" type="button" disabled>איפוס</button></div>
   <div id="reset-confirm" class="quick" hidden><span>למחוק את מה שנקלט בסריקה?</span><button id="reset-yes" type="button">איפוס סריקה</button><button id="reset-no" type="button">ביטול</button></div>
  </section>
 </div>
-<footer><details><summary>עיבוד מקומי ורישיונות</summary><p>התמונות והתוכן מפוענחים בדפדפן. עצירה שומרת את ההתקדמות כל עוד הלשונית פתוחה.</p><pre>jsQR 1.4.0 (Apache 2.0)
+<footer><details><summary>עיבוד מקומי ורישיונות</summary><p>הפענוח מתבצע בדפדפן. אפשר לכבות את המצלמה ולתת למפענח לסיים את התמונות שכבר נקלטו, כל עוד הלשונית פתוחה.</p><pre>jsQR 1.4.0 (Apache 2.0)
                                  Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
@@ -10610,7 +10610,27 @@ function layoutRects(width,height,count,pad){
  return rects;
 }
 
+async function readSingleCode(message){
+ const {width,height,tryLevel}=message;
+ const pixels=new Uint8ClampedArray(message.pixels);
+ const codes=new Set();
+ let invalid=0;
+ function collect(text){
+  if(typeof text!=='string'||!text.startsWith('SQB1.'))return;
+  if(parsePacket(text))codes.add(text);else invalid++;
+ }
+ if(nativeDetector){
+  try{for(const result of await nativeDetector.detect(new ImageData(pixels,width,height)))collect(result.rawValue);}catch{}
+ }
+ if(!codes.size){
+  const text=tryLevel==='recovery'?await decode(pixels,width,height,true):jsQR(pixels,width,height,{inversionAttempts:'attemptBoth'})?.data;
+  collect(text);
+ }
+ return {codes:[...codes],invalid,bounds:null};
+}
+
 async function readFrame(message){
+ if(message.layout===1)return readSingleCode(message);
  const {width,height,layout,tryLevel,knownSession,knownTotal}=message;
  const frame={width,height,data:new Uint8ClampedArray(message.pixels)};
  const codes=new Set(),counts=new Map(),pageBounds=locatePage(frame);
@@ -10760,11 +10780,18 @@ function parsePacket(text){
 }
 
 const get=id=>document.getElementById(id);
-const ui=Object.fromEntries(['camera','video','placeholder','scan-region','page-outline','guide','start','stop','choose','files','layout','devices','page-now','overall','progress','count','status','warning','missing','missing-title','missing-list','download','reset','reset-confirm','reset-yes','reset-no'].map(id=>[id,get(id)]));
+const ui=Object.fromEntries(['camera','video','placeholder','scan-region','page-outline','guide','start','stop','layout','devices','page-now','overall','progress','scan-activity','count','status','warning','missing','missing-title','missing-list','download','reset','reset-confirm','reset-yes','reset-no'].map(id=>[id,get(id)]));
 const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{alpha:false,willReadFrequently:true});
+const sampleCanvas=document.createElement('canvas');
+sampleCanvas.width=28;sampleCanvas.height=28;
+const sampleContext=sampleCanvas.getContext('2d',{alpha:false,willReadFrequently:true});
 const parts=new Map();
 let bundle=null,perPage=Number(ui.layout.value),pageCounts=new Map(),completePages=0,currentPage=null,compressedBytes=0;
-let version=0,mode='',phase='scanning',stream,timer,worker,pending,requestId=0,videoUrl='',downloadUrl='',frameNumber=0,misses=0;
+let previousLayout=perPage;
+const frames=[];
+const maxQueuedFrames=4;
+let version=0,phase='scanning',stream,opening=false,timer,worker,pending,processing=false,requestId=0,downloadUrl='',frameNumber=0,misses=0,scanStopped=false;
+let lastSample=null,lastCapture=0;
 let detected=null,scanArea=null,statusText='',warningText='';
 
 function setStatus(text){if(statusText!==text){statusText=text;ui.status.textContent=text;}}
@@ -10772,6 +10799,11 @@ function warn(text){if(warningText!==text){warningText=text;ui.warning.textConte
 function countFor(page){return pageCounts.get(page)||0;}
 function expectedFor(page){return bundle?Math.min(perPage,bundle.total-page*perPage):0;}
 function pagesTotal(){return bundle?Math.ceil(bundle.total/perPage):0;}
+function renderActivity(){
+ const count=frames.length+Number(processing);
+ ui['scan-activity'].textContent=scanStopped&&count?`מצלמה כבויה · ${count} תמונות עדיין בפענוח`:
+  stream&&frames.length>=maxQueuedFrames-1?'המפענח עסוק · השאירו את הקוד על המסך עוד רגע':'';
+}
 function renderMissing(){
  if(!ui.missing.open||!bundle)return;
  const list=[];
@@ -10780,12 +10812,12 @@ function renderMissing(){
   const ids=[];
   for(let i=0;i<expectedFor(page);i++)if(!parts.has(page*perPage+i))ids.push(page*perPage+i+1);
   const li=document.createElement('li');
-  li.textContent=`עמוד ${page+1} · חסרים ${ids.join(', ')}`;
+  li.textContent=perPage===1?`מקטע ${page+1}`:`עמוד ${page+1} · מקטעים ${ids.join(', ')}`;
   list.push(li);
  }
  if(pagesTotal()-completePages>list.length){
   const li=document.createElement('li');
-  li.textContent=`ועוד ${pagesTotal()-completePages-list.length} עמודים להשלמה`;
+  li.textContent=`ועוד ${pagesTotal()-completePages-list.length} ${perPage===1?'מקטעים':'עמודים'} להשלמה`;
   list.push(li);
  }
  ui['missing-list'].replaceChildren(...list);
@@ -10795,16 +10827,17 @@ function render(){
  ui.overall.textContent=`${percent}%`;
  ui.progress.value=percent;
  ui.count.textContent=`${parts.size} / ${bundle?.total??'—'}`;
- ui['page-now'].textContent=currentPage===null?'ממתין לעמוד ראשון':`עמוד ${currentPage+1} מתוך ${pagesTotal()} · ${countFor(currentPage)}/${expectedFor(currentPage)}`;
+ ui['page-now'].textContent=currentPage===null?(perPage===1?'ממתין לקוד ראשון':'ממתין לעמוד ראשון'):
+  perPage===1?`מקטע ${currentPage+1} מתוך ${bundle.total}`:`עמוד ${currentPage+1} מתוך ${pagesTotal()} · ${countFor(currentPage)}/${expectedFor(currentPage)}`;
  ui.missing.hidden=!bundle||completePages===pagesTotal();
- ui['missing-title'].textContent=`עמודים להשלמה (${pagesTotal()-completePages})`;
- ui.start.hidden=Boolean(mode);
- ui.start.disabled=phase!=='scanning';
- ui.stop.hidden=!mode;
- ui.choose.disabled=Boolean(mode)||phase!=='scanning';
- ui.layout.disabled=phase!=='scanning';
- ui.reset.disabled=!bundle&&phase==='scanning';
+ ui['missing-title'].textContent=`${perPage===1?'מקטעים':'עמודים'} להשלמה (${pagesTotal()-completePages})`;
+ ui.start.hidden=Boolean(stream||opening);
+ ui.start.disabled=phase!=='scanning'||processing||frames.length>0;
+ ui.stop.hidden=!(stream||opening);
+ ui.layout.disabled=phase!=='scanning'||Boolean(stream||opening||processing||frames.length);
+ ui.reset.disabled=!bundle&&phase==='scanning'&&!stream&&!opening&&!processing;
  ui.download.hidden=phase!=='ready';
+ renderActivity();
  renderMissing();
 }
 
@@ -10833,16 +10866,14 @@ function requestWorker(data,transfer=[]){
  });
 }
 
-function stop({cancelFrame=true}={}){
+function stopCamera(){
  version++;
  clearTimeout(timer);
- mode='';
- if(cancelFrame&&pending)closeWorker();
+ opening=false;
  stream?.getTracks().forEach(track=>track.stop());
  stream=null;
  ui.video.pause();
  ui.video.srcObject=null;
- if(videoUrl){ui.video.removeAttribute('src');ui.video.load();URL.revokeObjectURL(videoUrl);videoUrl='';}
  ui.video.hidden=true;
  ui.placeholder.hidden=false;
  ui.devices.hidden=true;
@@ -10864,24 +10895,25 @@ function updateOverlay(){
  draw(ui['page-outline'],detected);
 }
 function regionFor(width,height){
+ if(perPage===1){
+  const side=Math.min(width,height)*.82;
+  return {x:(width-side)/2/width,y:(height-side)/2/height,w:side/width,h:side/height};
+ }
  const marginX=Math.min(.035,12/width),marginY=Math.min(.035,12/height);
  return {x:marginX,y:marginY,w:1-marginX*2,h:1-marginY*2};
 }
-async function scan(source,width,height,level){
- const region=mode==='camera'?regionFor(width,height):{x:0,y:0,w:1,h:1};
+function captureFrame(source,width,height,region,level){
  scanArea=region;
  updateOverlay();
  const sourceW=width*region.w,sourceH=height*region.h;
- const limit=level==='image'?2450:level==='recovery'?1800:1500,scale=Math.min(1,limit/Math.max(sourceW,sourceH));
+ const limit=perPage===1?(level==='recovery'?960:640):(level==='recovery'?1600:1400);
+ const scale=Math.min(1,limit/Math.max(sourceW,sourceH));
  canvas.width=Math.max(24,Math.round(sourceW*scale));
  canvas.height=Math.max(24,Math.round(sourceH*scale));
  ctx.fillStyle='white';
  ctx.fillRect(0,0,canvas.width,canvas.height);
  ctx.drawImage(source,region.x*width,region.y*height,sourceW,sourceH,0,0,canvas.width,canvas.height);
- const pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data.buffer;
- const response=await requestWorker({type:'frame',pixels,width:canvas.width,height:canvas.height,tryLevel:level,layout:perPage,frameNumber:frameNumber++,knownSession:bundle?.session,knownTotal:bundle?.total},[pixels]);
- const bounds=response.bounds;
- return {...response,bounds:bounds?{x:region.x+bounds.x*region.w,y:region.y+bounds.y*region.h,w:bounds.w*region.w,h:bounds.h*region.h}:null};
+ return {pixels:ctx.getImageData(0,0,canvas.width,canvas.height).data.buffer,width:canvas.width,height:canvas.height,tryLevel:level,layout:perPage,frameNumber:frameNumber++,region};
 }
 
 function accept(response){
@@ -10915,7 +10947,7 @@ function accept(response){
  if(problem)warn(problem);else if(added)warn('');
  if(bundle&&parts.size===bundle.total){void finish();return added;}
  if(seenPages.size){
-  setStatus(countFor(currentPage)===expectedFor(currentPage)?`עמוד ${currentPage+1} הושלם. עברו לעמוד הבא.`:`עמוד ${currentPage+1} נקלט חלקית. השאירו אותו יציב עוד רגע.`);
+  setStatus(perPage===1?`מקטע ${currentPage+1} נקלט.`:countFor(currentPage)===expectedFor(currentPage)?`עמוד ${currentPage+1} הושלם. עברו לעמוד הבא.`:`עמוד ${currentPage+1} נקלט חלקית. השאירו אותו יציב עוד רגע.`);
  }
  render();
  return added;
@@ -10923,13 +10955,15 @@ function accept(response){
 
 function failScan(message){
  phase='failed';
- stop();
+ frames.length=0;
+ stopCamera();
  warn(message);
  setStatus('הסריקה נעצרה.');
 }
 async function finish(){
  phase='verifying';
- stop({cancelFrame:false});
+ frames.length=0;
+ stopCamera();
  const expectedVersion=version;
  setStatus('כל המקטעים נקלטו. מאמת את הקובץ…');
  const ordered=Array.from({length:bundle.total},(_,i)=>parts.get(i));
@@ -10952,39 +10986,88 @@ async function finish(){
  render();
 }
 
-function alignmentHint(result,seen){
- if(seen)return countFor(currentPage)===expectedFor(currentPage)?'העמוד הושלם · עברו לעמוד הבא':'קודים נקלטו · החזיקו יציב';
- if(result.bounds&&Math.min(result.bounds.w,result.bounds.h)<.48)return 'התקרבו מעט, והשאירו את כל העמוד במסגרת';
+function alignmentHint(result,accepted){
+ if(perPage===1){
+  if(accepted)return 'הקוד נקלט · אפשר להציג את הבא';
+  if(result.codes?.length&&currentPage!==null)return 'הקוד הזה כבר נקלט · אפשר לעבור הלאה';
+  return 'מרכזו את הקוד והחזיקו את המצלמה יציבה';
+ }
+ if(currentPage!==null&&result.codes.length)return countFor(currentPage)===expectedFor(currentPage)?'העמוד הושלם · עברו לעמוד הבא':'קודים נקלטו · החזיקו יציב';
+ if(result.bounds&&Math.min(result.bounds.w,result.bounds.h)<.48)return 'התקרבו מעט והשאירו את כל העמוד במסגרת';
  if(result.bounds)return 'עמוד במסגרת · החזיקו יציב והפחיתו השתקפות';
  return 'הכניסו את כל העמוד למסגרת הירוקה';
 }
-async function cameraTick(token){
- if(token!==version||mode!=='camera')return;
+function changedScene(source,width,height,region,now){
+ sampleContext.drawImage(source,width*region.x,height*region.y,width*region.w,height*region.h,0,0,28,28);
+ const sample=sampleContext.getImageData(0,0,28,28).data;
+ let difference=lastSample?0:255;
+ if(lastSample){
+  for(let i=0;i<sample.length;i+=4)difference+=Math.abs(sample[i]-lastSample[i]);
+  difference/=sample.length/4;
+ }
+ if(difference<12&&now-lastCapture<(perPage===1?300:500))return false;
+ lastSample=sample;
+ lastCapture=now;
+ return true;
+}
+
+async function drainFrames(){
+ if(processing)return;
+ processing=true;
+ renderActivity();
  try{
-  if(!document.hidden&&ui.video.readyState>=2){
-   const level=misses>=2&&frameNumber%3===0?'recovery':'fast';
-   const result=await scan(ui.video,ui.video.videoWidth,ui.video.videoHeight,level);
-   if(token!==version)return;
-   detected=result.bounds;
+  while(frames.length&&phase==='scanning'){
+   const {pixels,region,...frame}=frames.shift();
+   const result=await requestWorker({type:'frame',pixels,...frame,knownSession:bundle?.session,knownTotal:bundle?.total},[pixels]);
+   const bounds=result.bounds;
+   detected=bounds?{x:region.x+bounds.x*region.w,y:region.y+bounds.y*region.h,w:bounds.w*region.w,h:bounds.h*region.h}:null;
    updateOverlay();
    const added=accept(result);
-   misses=added?0:misses+1;
-   if(token!==version)return;
-   ui.guide.textContent=alignmentHint(result,result.codes.length>0&&currentPage!==null);
+   // Yield a new recovery attempt to another sampled frame without delaying a newly shown QR.
+   misses=added||result.codes.length?0:misses+1;
+   if(stream&&phase==='scanning')ui.guide.textContent=alignmentHint(result,added);
   }
- }catch(error){if(token!==version)return;stop();warn(error.message);return;}
- if(token===version)timer=setTimeout(()=>void cameraTick(token),110);
+ }catch(error){
+  if(error.name!=='AbortError'){
+   frames.length=0;
+   stopCamera();
+   warn(error.message);
+  }
+ }finally{
+  processing=false;
+  if(phase==='scanning'&&scanStopped)setStatus(bundle?'סיימנו לפענח את מה שנקלט. אפשר לחזור למקטעים החסרים.':'לא נקלטו קודים. פתחו שוב את המצלמה כדי לנסות.');
+  render();
+ }
 }
-function showVideo(){
- ui.video.hidden=false;
- ui.placeholder.hidden=true;
- ui.guide.hidden=false;
- ui.guide.textContent=mode==='camera'?'הכניסו את כל העמוד למסגרת הירוקה':'סורק את ההקלטה…';
+
+function cameraTick(token){
+ if(token!==version||!stream)return;
+ try{
+  const {videoWidth:width,videoHeight:height,readyState}=ui.video;
+  if(!document.hidden&&readyState>=2&&width&&height){
+   const region=regionFor(width,height);
+   scanArea=region;
+   updateOverlay();
+   if(frames.length<maxQueuedFrames&&changedScene(ui.video,width,height,region,performance.now())){
+    const level=misses>=2&&!frames.length&&frameNumber%3===0?'recovery':'fast';
+    frames.push(captureFrame(ui.video,width,height,region,level));
+    void drainFrames();
+   }
+   renderActivity();
+  }
+ }catch(error){stopCamera();warn(error.message);return;}
+ if(token===version)timer=setTimeout(()=>cameraTick(token),perPage===1?80:130);
 }
+
 async function startCamera(deviceId){
- if(!navigator.mediaDevices?.getUserMedia){warn('למצלמה דרושה כתובת HTTPS ודפדפן שתומך בגישה למצלמה. אפשר לבחור סרטון או תמונות.');return;}
- stop();
- mode='camera';
+ if(!navigator.mediaDevices?.getUserMedia){warn('למצלמה דרושה כתובת HTTPS ודפדפן שתומך בגישה למצלמה.');return;}
+ if(phase!=='scanning'||opening||(!deviceId&&(processing||frames.length)))return;
+ stopCamera();
+ opening=true;
+ scanStopped=false;
+ lastSample=null;
+ lastCapture=0;
+ misses=0;
  const token=version;
  render();
  setStatus('ממתין להרשאת מצלמה…');
@@ -10994,14 +11077,19 @@ async function startCamera(deviceId){
   const acquired=await navigator.mediaDevices.getUserMedia({video,audio:false});
   if(token!==version){acquired.getTracks().forEach(track=>track.stop());return;}
   stream=acquired;
+  opening=false;
   const track=stream.getVideoTracks()[0];
-  track.addEventListener('ended',()=>{if(version===token){stop();warn('המצלמה התנתקה. אפשר לפתוח אותה שוב ולהמשיך.');}});
+  track.addEventListener('ended',()=>{if(version===token){pauseCapture();warn('המצלמה התנתקה. אפשר לפתוח אותה שוב ולהמשיך.');}});
   ui.video.srcObject=stream;
   await ui.video.play();
   if(token!==version)return;
-  showVideo();
-  setStatus('מצלמה פעילה. הציגו את העמוד הראשון.');
-  void cameraTick(token);
+  ui.video.hidden=false;
+  ui.placeholder.hidden=true;
+  ui.guide.hidden=false;
+  ui.guide.textContent=alignmentHint({},0);
+  setStatus(perPage===1?'מצלמה פעילה. הציגו קוד אחד במרכז המסגרת.':'מצלמה פעילה. הציגו עמוד שלם.');
+  render();
+  cameraTick(token);
   const devices=(await navigator.mediaDevices.enumerateDevices().catch(()=>[])).filter(item=>item.kind==='videoinput');
   if(token!==version||devices.length<2)return;
   const activeId=track.getSettings().deviceId;
@@ -11009,97 +11097,31 @@ async function startCamera(deviceId){
   ui.devices.hidden=false;
  }catch(error){
   if(token!==version)return;
-  stop();
-  warn(error.name==='NotAllowedError'?'אשרו גישה למצלמה בדפדפן, או בחרו קובץ.':'המצלמה לא זמינה כרגע. בדקו שהיא פנויה ונסו שוב.');
+  stopCamera();
+  warn(error.name==='NotAllowedError'?'אשרו גישה למצלמה בדפדפן.':`המצלמה לא זמינה כרגע. בדקו שהיא פנויה ונסו שוב.${error.name?' ('+error.name+')':''}`);
   setStatus('המצלמה כבויה.');
  }
 }
 
-function waitForMedia(event,token,trigger){
- return new Promise((resolve,reject)=>{
-  let timeout;
-  const done=error=>{
-   clearTimeout(timeout);
-   ui.video.removeEventListener(event,onReady);
-   ui.video.removeEventListener('error',onError);
-   if(error)reject(error);else resolve();
-  };
-  const onReady=()=>done(token===version?null:new DOMException('Scan stopped','AbortError'));
-  const onError=()=>done(Error('הדפדפן לא הצליח לקרוא את הסרטון.'));
-  ui.video.addEventListener(event,onReady,{once:true});
-  ui.video.addEventListener('error',onError,{once:true});
-  timeout=setTimeout(()=>done(Error('טעינת מסגרת מהסרטון ארכה זמן רב מדי.')),5500);
-  try{trigger();}catch(error){done(error);}
- });
-}
-async function scanVideo(file,token){
- videoUrl=URL.createObjectURL(file);
- await waitForMedia('loadeddata',token,()=>{ui.video.src=videoUrl;ui.video.load();});
- const duration=ui.video.duration;
- if(!Number.isFinite(duration)||duration<=0)throw Error('משך הסרטון אינו זמין. נסו קובץ MP4 או WebM רגיל.');
- showVideo();
- let lastDeep=-5,unread=0;
- for(let time=.16;time<duration&&token===version;time+=.48){
-  if(Math.abs(ui.video.currentTime-time)>.04)await waitForMedia('seeked',token,()=>{ui.video.currentTime=time;});
-  if(token!==version)return;
-  const level=unread>=1&&time-lastDeep>=.9?'image':'fast';
-  if(level==='image')lastDeep=time;
-  ui.guide.textContent=`סרטון · ${Math.floor(100*time/duration)}% · ${time.toFixed(1)} שנ׳`;
-  const result=await scan(ui.video,ui.video.videoWidth,ui.video.videoHeight,level);
-  if(token!==version)return;
-  detected=result.bounds;
-  updateOverlay();
-  unread=accept(result)?0:unread+1;
- }
-}
-async function openImage(file){
- if(typeof createImageBitmap==='function'){
-  try{return await createImageBitmap(file);}catch{}
- }
- const url=URL.createObjectURL(file);
- const image=new Image();
- try{image.src=url;await image.decode();return image;}finally{URL.revokeObjectURL(url);}
-}
-async function scanFiles(files){
- if(!files.length||phase!=='scanning'||mode)return;
- const token=version;
- mode='files';
- render();
- warn('');
- let unread=0;
- for(let i=0;i<files.length&&token===version;i++){
-  const file=files[i];
-  setStatus(`סורק קובץ ${i+1} מתוך ${files.length}…`);
+function pauseCapture(){
+ if(stream&&ui.video.readyState>=2&&ui.video.videoWidth&&frames.length<maxQueuedFrames){
+  const {videoWidth:width,videoHeight:height}=ui.video,region=regionFor(width,height);
   try{
-   if(file.type.startsWith('video/')||/\.(mp4|mov|webm|m4v)$/i.test(file.name))await scanVideo(file,token);
-   else{
-    const image=await openImage(file);
-    try{
-     if(token!==version)return;
-     const result=await scan(image,image.width,image.height,'image');
-     if(token!==version)return;
-     if(!result.codes.length)unread++;
-     accept(result);
-    }finally{image.close?.();}
-   }
-  }catch(error){if(token!==version)return;unread++;warn(error.message);}
-  if(token!==version)return;
-  if(videoUrl){ui.video.removeAttribute('src');ui.video.load();URL.revokeObjectURL(videoUrl);videoUrl='';ui.video.hidden=true;ui.guide.hidden=true;ui.placeholder.hidden=false;updateOverlay();}
+   if(changedScene(ui.video,width,height,region,performance.now()))frames.push(captureFrame(ui.video,width,height,region,'fast'));
+  }catch{}
  }
- if(token!==version)return;
- stop();
- setStatus(bundle?'סריקת הקבצים הסתיימה. אפשר להשלים עמודים חסרים.':'סריקת הקבצים הסתיימה, בלי מקטעי QR תואמים.');
- if(unread&&!warningText)warn(`לא נקלטו קודים ב־${unread} קבצים. נסו תמונה חדה יותר.`);
+ scanStopped=true;
+ stopCamera();
+ setStatus(processing||frames.length?'המצלמה כבויה. ממשיך לפענח את מה שנקלט.':'המצלמה כבויה. אפשר להמשיך מאותה נקודה.');
+ if(frames.length)void drainFrames();
 }
-
 ui.start.onclick=()=>void startCamera();
-ui.stop.onclick=()=>{stop();setStatus('הסריקה נעצרה. אפשר להמשיך מאותה נקודה.');};
+ui.stop.onclick=pauseCapture;
 ui.devices.onchange=()=>void startCamera(ui.devices.value);
-ui.choose.onclick=()=>ui.files.click();
-ui.files.onchange=()=>{const files=[...ui.files.files];ui.files.value='';void scanFiles(files);};
 ui.layout.onchange=()=>{
- const previous=perPage;
+ const previous=previousLayout;
  perPage=Number(ui.layout.value);
+ previousLayout=perPage;
  if(currentPage!==null)currentPage=Math.floor(currentPage*previous/perPage);
  pageCounts=new Map();
  completePages=0;
@@ -11111,7 +11133,9 @@ ui.missing.ontoggle=renderMissing;
 ui.reset.onclick=()=>{ui['reset-confirm'].hidden=false;};
 ui['reset-no'].onclick=()=>{ui['reset-confirm'].hidden=true;};
 ui['reset-yes'].onclick=()=>{
- stop();
+ frames.length=0;
+ scanStopped=false;
+ stopCamera();
  closeWorker();
  if(downloadUrl)URL.revokeObjectURL(downloadUrl);
  downloadUrl='';
@@ -11119,11 +11143,15 @@ ui['reset-yes'].onclick=()=>{
  ui['reset-confirm'].hidden=true;
  bundle=null;currentPage=null;parts.clear();pageCounts.clear();completePages=compressedBytes=misses=0;
  phase='scanning';
- setStatus('הסריקה אופסה. הציגו עמוד כדי להתחיל.');
+ setStatus('הסריקה אופסה. פתחו את המצלמה כדי להתחיל.');
  warn('');
  render();
 };
-window.addEventListener('pagehide',()=>stop());
+window.addEventListener('pagehide',()=>{
+ frames.length=0;
+ stopCamera();
+ closeWorker();
+});
 window.addEventListener('resize',updateOverlay);
 ui.video.addEventListener('resize',updateOverlay);
 render();
